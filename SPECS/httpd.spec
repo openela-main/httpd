@@ -14,7 +14,7 @@
 Summary: Apache HTTP Server
 Name: httpd
 Version: 2.4.62
-Release: 13%{?dist}.6
+Release: 13%{?dist}.9
 URL: https://httpd.apache.org/
 Source0: https://www.apache.org/dist/httpd/httpd-%{version}.tar.bz2
 Source1: https://www.apache.org/dist/httpd/httpd-%{version}.tar.bz2.asc
@@ -165,6 +165,17 @@ Patch223: httpd-2.4.62-CVE-2026-44119.patch
 Patch224: httpd-2.4.62-CVE-2026-44186.patch
 # https://github.com/apache/httpd/commit/2cf9b3f393633f43746047e779fdf265a1ad8016
 Patch225: httpd-2.4.62-CVE-2026-29167.patch
+# CVE-2026-73636, also addresses CVE-2026-48005 and CVE-2026-73637
+Patch226: httpd-2.4.62-CVE-2026-73636.patch
+Patch227: httpd-2.4.62-CVE-2026-56153.patch
+Patch228: httpd-2.4.62-CVE-2026-46729.patch
+Patch229: httpd-2.4.62-CVE-2026-63045.patch
+Patch230: httpd-2.4.62-CVE-2026-63292.patch
+Patch231: httpd-2.4.62-CVE-2026-63686.patch
+Patch232: httpd-2.4.62-CVE-2026-93546.patch
+Patch233: httpd-2.4.62-CVE-2026-63718.patch
+# https://bugzilla.redhat.com/show_bug.cgi?id=2544869
+Patch234: httpd-2.4.62-CVE-2026-56154.patch
 
 License: ASL 2.0
 BuildRequires: gcc, autoconf, pkgconfig, findutils, xmlto
@@ -356,6 +367,15 @@ written in the Lua programming language.
 %patch223 -p1 -b .CVE-2026-44119
 %patch224 -p1 -b .CVE-2026-44186
 %patch225 -p1 -b .CVE-2026-29167
+%patch226 -p1 -b .CVE-2026-73636
+%patch227 -p1 -b .CVE-2026-56153
+%patch228 -p1 -b .CVE-2026-46729
+%patch229 -p1 -b .CVE-2026-63045
+%patch230 -p1 -b .CVE-2026-63292
+%patch231 -p1 -b .CVE-2026-63686
+%patch232 -p1 -b .CVE-2026-93546
+%patch233 -p1 -b .CVE-2026-63718
+%patch234 -p1 -b .CVE-2026-56154
 
 # Patch in the vendor string
 sed -i '/^#define PLATFORM/s/Unix/%{vstring}/' os/unix/os.h
@@ -921,6 +941,34 @@ exit $rv
 %{_rpmconfigdir}/macros.d/macros.httpd
 
 %changelog
+* Wed Oct 14 2026 Luboš Uhliarik <luhliari@redhat.com> - 2.4.62-13.9
+- Related: RHEL-275261 - httpd: Arbitrary code execution via oversized Host
+  header in mod_vhost_alias (CVE-2026-63292)
+- Resolves: RHEL-280369 - httpd: Denial of Service via mod_rewrite
+  lookahead (CVE-2026-56154)
+
+* Fri Oct 02 2026 Joe Orton <jorton@redhat.com> - 2.4.62-13.7
+- Resolves: RHEL-275551 CVE-2026-48005 httpd: Denial of service via forged
+  Authorization headers in mod_auth_digest
+- Resolves: RHEL-275338 CVE-2026-73636 httpd: Authentication bypass via
+  credential replay in mod_auth_digest
+- Resolves: RHEL-275229 CVE-2026-73637 httpd: Authentication state corruption
+  via concurrent Digest authentication requests
+- Resolves: RHEL-275323 CVE-2026-56153 httpd: Denial of Service via heap-based
+  buffer overflow in mod_charset_lite
+- Resolves: RHEL-275307 CVE-2026-46729 httpd: mod_heartmonitor: Denial of
+  Service via NULL pointer dereference
+- Resolves: RHEL-275276 CVE-2026-63045 httpd: unauthorized connection to
+  arbitrary hosts via crafted FTP PASV response
+- Resolves: RHEL-275261 CVE-2026-63292 httpd: Arbitrary code execution via
+  oversized Host header in mod_vhost_alias
+- Resolves: RHEL-275245 CVE-2026-63686 httpd: Denial of Service via charset
+  conversion failure in mod_xml2enc
+- Resolves: RHEL-275214 CVE-2026-93546 httpd: Denial of Service via integer
+  overflow in mod_dav_fs
+- Resolves: RHEL-275176 CVE-2026-63718 httpd: HTTP response smuggling via
+  crafted Transfer-Encoding response in mod_proxy_uwsgi
+
 * Thu Aug 13 2026 RHEL Packaging Agent <redhat-ymir-agent@redhat.com> - 2.4.62-13.6
 - Resolves: RHEL-190807 - httpd: use-after-free in mod_ldap
   uldap_connection_find via per-directory client cert list
