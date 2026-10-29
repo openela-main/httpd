@@ -14,7 +14,7 @@
 Summary: Apache HTTP Server
 Name: httpd
 Version: 2.4.37
-Release: 65%{?dist}.10
+Release: 65%{?dist}.13
 URL: https://httpd.apache.org/
 Source0: https://www.apache.org/dist/httpd/httpd-%{version}.tar.bz2
 Source2: httpd.logrotate
@@ -179,6 +179,8 @@ Patch95: httpd-2.4.37-r1919325.patch
 Patch96: httpd-2.4.37-r1922080.patch
 # https://issues.redhat.com/browse/RHEL-87641
 Patch97: httpd-2.4.37-r1855391.patch
+# https://issues.redhat.com/browse/RHEL-256797
+Patch98: httpd-2.4.37-r1906496.patch
 
 # Security fixes
 Patch200: httpd-2.4.37-r1851471.patch
@@ -329,6 +331,18 @@ Patch267: httpd-2.4.37-CVE-2026-44631.patch
 Patch268: httpd-2.4.37-CVE-2024-42516.patch
 # https://bugzilla.redhat.com/show_bug.cgi?id=2486394
 Patch269: httpd-2.4.37-CVE-2026-29167.patch
+Patch270: httpd-2.4.37-CVE-2026-56153.patch
+Patch271: httpd-2.4.37-CVE-2026-46729.patch
+Patch272: httpd-2.4.37-CVE-2026-63045.patch
+Patch273: httpd-2.4.37-CVE-2026-63292.patch
+Patch274: httpd-2.4.37-CVE-2026-63686.patch
+Patch275: httpd-2.4.37-CVE-2026-93546.patch
+Patch276: httpd-2.4.37-CVE-2026-63718.patch
+Patch277: httpd-2.4.37-CVE-2026-33006.patch
+# CVE-2026-73636, also addresses CVE-2026-48005 and CVE-2026-73637
+Patch278: httpd-2.4.37-CVE-2026-73636.patch
+# https://bugzilla.redhat.com/show_bug.cgi?id=2544869
+Patch279: httpd-2.4.37-CVE-2026-56154.patch
 
 License: ASL 2.0
 Group: System Environment/Daemons
@@ -514,6 +528,7 @@ interface for storing and accessing per-user session data.
 %patch93 -p1 -b .r1885607
 %patch94 -p1 -b .r1884505+
 %patch97 -p1 -b .r1855391
+%patch98 -p1 -b .r1906496
 
 %patch200 -p1 -b .r1851471
 %patch201 -p1 -b .CVE-2019-0211
@@ -588,6 +603,16 @@ interface for storing and accessing per-user session data.
 %patch267 -p1 -b .CVE-2026-44631
 %patch268 -p1 -b .CVE-2024-42516
 %patch269 -p1 -b .CVE-2026-29167
+%patch270 -p1 -b .CVE-2026-56153
+%patch271 -p1 -b .CVE-2026-46729
+%patch272 -p1 -b .CVE-2026-63045
+%patch273 -p1 -b .CVE-2026-63292
+%patch274 -p1 -b .CVE-2026-63686
+%patch275 -p1 -b .CVE-2026-93546
+%patch276 -p1 -b .CVE-2026-63718
+%patch277 -p1 -b .CVE-2026-33006
+%patch278 -p1 -b .CVE-2026-73636
+%patch279 -p1 -b .CVE-2026-56154
 
 %patch96 -p1 -b .r1922080
 
@@ -1099,6 +1124,39 @@ rm -rf $RPM_BUILD_ROOT
 %{_rpmconfigdir}/macros.d/macros.httpd
 
 %changelog
+* Thu Oct 15 2026 Luboš Uhliarik <luhliari@redhat.com> - 2.4.37-65.13
+- Related: RHEL-275249 - httpd: Arbitrary code execution via oversized Host
+  header in mod_vhost_alias (CVE-2026-63292)
+- Resolves: RHEL-280361 - httpd: Denial of Service via mod_rewrite
+  lookahead (CVE-2026-56154)
+
+* Sat Oct 10 2026 Martin Osvald <mosvald@redhat.com> - 2.4.37-65.12
+- Resolves: RHEL-256797 - mod_proxy_hcheck: passing health check does not recover
+  worker from its standard error state (PROXY_WORKER_IN_ERROR)
+
+* Wed Oct 07 2026 Joe Orton <jorton@redhat.com> - 2.4.37-65.11
+- Resolves: RHEL-275310 CVE-2026-56153 httpd: Denial of Service via heap-based
+  buffer overflow in mod_charset_lite
+- Resolves: RHEL-275298 CVE-2026-46729 httpd: mod_heartmonitor: Denial of
+  Service via NULL pointer dereference
+- Resolves: RHEL-275264 CVE-2026-63045 httpd: unauthorized connection to
+  arbitrary hosts via crafted FTP PASV response
+- Resolves: RHEL-275249 CVE-2026-63292 httpd: Arbitrary code execution via
+  oversized Host header in mod_vhost_alias
+- Resolves: RHEL-275233 CVE-2026-63686 httpd: Denial of Service via charset
+  conversion failure in mod_xml2enc
+- Resolves: RHEL-275202 CVE-2026-93546 httpd: Denial of Service via integer
+  overflow in mod_dav_fs
+- Resolves: RHEL-275164 CVE-2026-63718 httpd: HTTP response smuggling via
+  crafted Transfer-Encoding response in mod_proxy_uwsgi
+- Resolves: RHEL-277472 CVE-2026-33006 httpd: timing attack in mod_auth_digest
+- Resolves: RHEL-275540 CVE-2026-48005 httpd: Denial of service via forged
+  Authorization headers in mod_auth_digest
+- Resolves: RHEL-275326 CVE-2026-73636 httpd: Authentication bypass via
+  credential replay in mod_auth_digest
+- Resolves: RHEL-275217 CVE-2026-73637 httpd: Authentication state corruption
+  via concurrent Digest authentication requests
+
 * Tue Aug 25 2026 Luboš Uhliarik <luhliari@redhat.com> - 2.4.37-65.10
 - Resolves: RHEL-190817 - httpd: Apache HTTP Server: Arbitrary code
   execution or denial of service via use-after-free in mod_ldap per-directory

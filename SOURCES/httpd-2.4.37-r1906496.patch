@@ -1,0 +1,26 @@
+diff --git a/modules/proxy/mod_proxy.h b/modules/proxy/mod_proxy.h
+index 354f395..c4ba57d 100644
+--- a/modules/proxy/mod_proxy.h
++++ b/modules/proxy/mod_proxy.h
+@@ -349,6 +349,8 @@ PROXY_WORKER_HC_FAIL )
+ 
+ #define PROXY_WORKER_IS_HCFAILED(f)   ( (f)->s->status &  PROXY_WORKER_HC_FAIL )
+ 
++#define PROXY_WORKER_IS_ERROR(f)   ( (f)->s->status &  PROXY_WORKER_IN_ERROR )
++
+ #define PROXY_WORKER_IS(f, b)   ( (f)->s->status & (b) )
+ 
+ /* default worker retry timeout in seconds */
+diff --git a/modules/proxy/mod_proxy_hcheck.c b/modules/proxy/mod_proxy_hcheck.c
+index d7c0a68..5a7c4f3 100644
+--- a/modules/proxy/mod_proxy_hcheck.c
++++ b/modules/proxy/mod_proxy_hcheck.c
+@@ -848,7 +848,7 @@ static void * APR_THREAD_FUNC hc_check(apr_thread_t *thread, void *b)
+                          (int)hc->s->method);
+     }
+     /* what state are we in ? */
+-    else if (PROXY_WORKER_IS_HCFAILED(worker)) {
++    else if (PROXY_WORKER_IS_HCFAILED(worker) || PROXY_WORKER_IS_ERROR(worker)) {
+         if (rv == APR_SUCCESS) {
+             worker->s->pcount += 1;
+             if (worker->s->pcount >= worker->s->passes) {
