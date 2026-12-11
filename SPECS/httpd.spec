@@ -14,7 +14,7 @@
 Summary: Apache HTTP Server
 Name: httpd
 Version: 2.4.62
-Release: 13%{?dist}.9
+Release: 13%{?dist}.10
 URL: https://httpd.apache.org/
 Source0: https://www.apache.org/dist/httpd/httpd-%{version}.tar.bz2
 Source1: https://www.apache.org/dist/httpd/httpd-%{version}.tar.bz2.asc
@@ -176,6 +176,8 @@ Patch232: httpd-2.4.62-CVE-2026-93546.patch
 Patch233: httpd-2.4.62-CVE-2026-63718.patch
 # https://bugzilla.redhat.com/show_bug.cgi?id=2544869
 Patch234: httpd-2.4.62-CVE-2026-56154.patch
+# https://redhat.atlassian.net/browse/RHEL-327530
+Patch235: httpd-2.4.62-CVE-2026-137827.patch
 
 License: ASL 2.0
 BuildRequires: gcc, autoconf, pkgconfig, findutils, xmlto
@@ -376,6 +378,7 @@ written in the Lua programming language.
 %patch232 -p1 -b .CVE-2026-93546
 %patch233 -p1 -b .CVE-2026-63718
 %patch234 -p1 -b .CVE-2026-56154
+%patch235 -p1 -b .CVE-2026-137827
 
 # Patch in the vendor string
 sed -i '/^#define PLATFORM/s/Unix/%{vstring}/' os/unix/os.h
@@ -941,6 +944,10 @@ exit $rv
 %{_rpmconfigdir}/macros.d/macros.httpd
 
 %changelog
+* Wed Dec 09 2026 Luboš Uhliarik <luhliari@redhat.com> - 2.4.62-13.10
+- Resolves: RHEL-327530 - httpd: mod_http2: race condition in host name
+  lookups can lead to heap corruption and possible RCE (CVE-2026-137827)
+
 * Wed Oct 14 2026 Luboš Uhliarik <luhliari@redhat.com> - 2.4.62-13.9
 - Related: RHEL-275261 - httpd: Arbitrary code execution via oversized Host
   header in mod_vhost_alias (CVE-2026-63292)
