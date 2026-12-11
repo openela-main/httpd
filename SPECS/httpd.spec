@@ -14,7 +14,7 @@
 Summary: Apache HTTP Server
 Name: httpd
 Version: 2.4.37
-Release: 65%{?dist}.13
+Release: 65%{?dist}.14
 URL: https://httpd.apache.org/
 Source0: https://www.apache.org/dist/httpd/httpd-%{version}.tar.bz2
 Source2: httpd.logrotate
@@ -343,6 +343,8 @@ Patch277: httpd-2.4.37-CVE-2026-33006.patch
 Patch278: httpd-2.4.37-CVE-2026-73636.patch
 # https://bugzilla.redhat.com/show_bug.cgi?id=2544869
 Patch279: httpd-2.4.37-CVE-2026-56154.patch
+# https://redhat.atlassian.net/browse/RHEL-327520
+Patch280: httpd-2.4.37-CVE-2026-137827.patch
 
 License: ASL 2.0
 Group: System Environment/Daemons
@@ -613,6 +615,7 @@ interface for storing and accessing per-user session data.
 %patch277 -p1 -b .CVE-2026-33006
 %patch278 -p1 -b .CVE-2026-73636
 %patch279 -p1 -b .CVE-2026-56154
+%patch280 -p1 -b .CVE-2026-137827
 
 %patch96 -p1 -b .r1922080
 
@@ -1124,6 +1127,10 @@ rm -rf $RPM_BUILD_ROOT
 %{_rpmconfigdir}/macros.d/macros.httpd
 
 %changelog
+* Wed Dec 09 2026 Luboš Uhliarik <luhliari@redhat.com> - 2.4.37-65.14
+- Resolves: RHEL-327520 - httpd:2.4/httpd: mod_http2: race condition in host
+  name lookups can lead to heap corruption and possible RCE (CVE-2026-137827)
+
 * Thu Oct 15 2026 Luboš Uhliarik <luhliari@redhat.com> - 2.4.37-65.13
 - Related: RHEL-275249 - httpd: Arbitrary code execution via oversized Host
   header in mod_vhost_alias (CVE-2026-63292)
