@@ -7,3 +7,4 @@ d /var/www/cgi-bin 755 root root -
 d /var/lib/httpd 700 apache apache -
 d /var/cache/httpd 700 apache apache -
 d /var/cache/httpd/proxy 700 apache apache -
+d /var/cache/httpd/ssl   700 apache root -
