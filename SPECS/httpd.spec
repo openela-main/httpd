@@ -14,7 +14,7 @@
 Summary: Apache HTTP Server
 Name: httpd
 Version: 2.4.37
-Release: 65%{?dist}.14
+Release: 65%{?dist}.15
 URL: https://httpd.apache.org/
 Source0: https://www.apache.org/dist/httpd/httpd-%{version}.tar.bz2
 Source2: httpd.logrotate
@@ -345,6 +345,12 @@ Patch278: httpd-2.4.37-CVE-2026-73636.patch
 Patch279: httpd-2.4.37-CVE-2026-56154.patch
 # https://redhat.atlassian.net/browse/RHEL-327520
 Patch280: httpd-2.4.37-CVE-2026-137827.patch
+# https://redhat.atlassian.net/browse/RHEL-327497
+Patch281: httpd-2.4.37-CVE-2026-106165.patch
+# https://redhat.atlassian.net/browse/RHEL-327463
+Patch282: httpd-2.4.37-CVE-2026-130807.patch
+# https://redhat.atlassian.net/browse/RHEL-327479
+Patch283: httpd-2.4.37-CVE-2026-121991.patch
 
 License: ASL 2.0
 Group: System Environment/Daemons
@@ -616,6 +622,9 @@ interface for storing and accessing per-user session data.
 %patch278 -p1 -b .CVE-2026-73636
 %patch279 -p1 -b .CVE-2026-56154
 %patch280 -p1 -b .CVE-2026-137827
+%patch281 -p1 -b .CVE-2026-106165
+%patch282 -p1 -b .CVE-2026-130807
+%patch283 -p1 -b .CVE-2026-121991
 
 %patch96 -p1 -b .r1922080
 
@@ -1127,6 +1136,14 @@ rm -rf $RPM_BUILD_ROOT
 %{_rpmconfigdir}/macros.d/macros.httpd
 
 %changelog
+* Thu Dec 17 2026 Luboš Uhliarik <luhliari@redhat.com> - 2.4.37-65.15
+- Resolves: RHEL-327479 - httpd:2.4/httpd: mod_ssl: use after free affecting
+  ssl_callback_SSLVerify with per-directory SSLVerifyClient (CVE-2026-121991)
+- Resolves: RHEL-327463 - httpd:2.4/httpd: mod_ssl UAF in connection shutdown
+  with HTTP/2 (CVE-2026-130807)
+- Resolves: RHEL-327497 - httpd:2.4/httpd: mod_ssl HTTP/2 per-location
+  authentication bypass (CVE-2026-106165)
+
 * Wed Dec 09 2026 Luboš Uhliarik <luhliari@redhat.com> - 2.4.37-65.14
 - Resolves: RHEL-327520 - httpd:2.4/httpd: mod_http2: race condition in host
   name lookups can lead to heap corruption and possible RCE (CVE-2026-137827)
