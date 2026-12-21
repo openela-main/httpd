@@ -4,10 +4,13 @@ http://svn.apache.org/viewvc?view=revision&revision=1912571
 http://svn.apache.org/viewvc?view=revision&revision=1912718
 http://svn.apache.org/viewvc?view=revision&revision=1913654
 http://svn.apache.org/viewvc?view=revision&revision=1914438
+https://github.com/apache/httpd/commit/603cbc2f4715b356930e5283f61970f50c692597
 
---- httpd-2.4.58/modules/dav/fs/config6.m4.r1912477+
-+++ httpd-2.4.58/modules/dav/fs/config6.m4
-@@ -20,4 +20,10 @@
+diff --git a/modules/dav/fs/config6.m4 b/modules/dav/fs/config6.m4
+index dd26ec8..72fff9a 100644
+--- a/modules/dav/fs/config6.m4
++++ b/modules/dav/fs/config6.m4
+@@ -20,4 +20,10 @@ esac
  
  APACHE_MODULE(dav_fs, DAV provider for the filesystem.  --enable-dav also enables mod_dav_fs., $dav_fs_objects, , $dav_fs_enable,,dav)
  
@@ -18,8 +21,10 @@ http://svn.apache.org/viewvc?view=revision&revision=1914438
 +fi
 +
  APACHE_MODPATH_FINISH
---- httpd-2.4.58/modules/dav/fs/dbm.c.r1912477+
-+++ httpd-2.4.58/modules/dav/fs/dbm.c
+diff --git a/modules/dav/fs/dbm.c b/modules/dav/fs/dbm.c
+index 5c75561..48a0104 100644
+--- a/modules/dav/fs/dbm.c
++++ b/modules/dav/fs/dbm.c
 @@ -47,6 +47,10 @@
  #include "http_log.h"
  #include "http_main.h"      /* for ap_server_conf */
@@ -31,16 +36,7 @@ http://svn.apache.org/viewvc?view=revision&revision=1914438
  APLOG_USE_MODULE(dav_fs);
  
  struct dav_db {
-@@ -100,7 +104,7 @@
-     /* There might not be a <db> if we had problems creating it. */
-     if (db == NULL) {
-         errcode = 1;
--        errstr = "Could not open property database.";
-+        errstr = "Could not open database.";
-         if (APR_STATUS_IS_EDSOOPEN(status))
-             ap_log_error(APLOG_MARK, APLOG_CRIT, status, ap_server_conf, APLOGNO(00576)
-             "The DBM driver could not be loaded");
-@@ -129,10 +133,10 @@
+@@ -129,10 +133,10 @@ void dav_fs_ensure_state_dir(apr_pool_t * p, const char *dirname)
  /* dav_dbm_open_direct:  Opens a *dbm database specified by path.
   *    ro = boolean read-only flag.
   */
@@ -54,7 +50,7 @@ http://svn.apache.org/viewvc?view=revision&revision=1914438
      const apr_dbm_driver_t *driver;
      const apu_err_t *err;
  #endif
-@@ -141,13 +145,13 @@
+@@ -141,11 +145,11 @@ dav_error * dav_dbm_open_direct(apr_pool_t *p, const char *pathname, int ro,
  
      *pdb = NULL;
  
@@ -68,12 +64,9 @@ http://svn.apache.org/viewvc?view=revision&revision=1914438
 +                     "mod_dav_fs: The DBM library '%s' for '%s' could not be loaded: %s",
 +                     err->reason, dbmtype, err->msg);
          return dav_new_error(p, HTTP_INTERNAL_SERVER_ERROR, 1, status,
--                "Could not load library for property database.");
-+                "Could not load library for database.");
+                 "Could not load library for property database.");
      }
-     if ((status = apr_dbm_open2(&file, driver, pathname,
-                                ro ? APR_DBM_READONLY : APR_DBM_RWCREATE,
-@@ -156,7 +160,7 @@
+@@ -156,7 +160,7 @@ dav_error * dav_dbm_open_direct(apr_pool_t *p, const char *pathname, int ro,
          return dav_fs_dbm_error(NULL, p, status);
      }
  #else
@@ -82,7 +75,7 @@ http://svn.apache.org/viewvc?view=revision&revision=1914438
                                 ro ? APR_DBM_READONLY : APR_DBM_RWCREATE,
                                 APR_OS_DEFAULT, p))
                  != APR_SUCCESS
-@@ -206,7 +210,7 @@
+@@ -206,7 +210,7 @@ static dav_error * dav_dbm_open(apr_pool_t * p, const dav_resource *resource,
  
      /* ### do we need to deal with the umask? */
  
@@ -91,9 +84,11 @@ http://svn.apache.org/viewvc?view=revision&revision=1914438
  }
  
  void dav_dbm_close(dav_db *db)
---- httpd-2.4.58/modules/dav/fs/lock.c.r1912477+
-+++ httpd-2.4.58/modules/dav/fs/lock.c
-@@ -181,8 +181,7 @@
+diff --git a/modules/dav/fs/lock.c b/modules/dav/fs/lock.c
+index ef18c4a..588935c 100644
+--- a/modules/dav/fs/lock.c
++++ b/modules/dav/fs/lock.c
+@@ -181,8 +181,7 @@ struct dav_lockdb_private
  {
      request_rec *r;                  /* for accessing the uuid state */
      apr_pool_t *pool;                /* a pool to use */
@@ -103,7 +98,7 @@ http://svn.apache.org/viewvc?view=revision&revision=1914438
      int opened;                      /* we opened the database */
      dav_db *db;                      /* if non-NULL, the lock database */
  };
-@@ -292,6 +291,19 @@
+@@ -292,6 +291,21 @@ static int dav_fs_compare_locktoken(
      return dav_compare_locktoken(lt1, lt2);
  }
  
@@ -111,19 +106,21 @@ http://svn.apache.org/viewvc?view=revision&revision=1914438
 +{
 +    dav_lockdb *lockdb = data;
 +
-+    apr_global_mutex_unlock(lockdb->info->conf->lockdb_mutex);
-+
++    /* Close the database before releasing the mutex: closing commits
++     * pending writes, and the next opener must not overlap it. */
 +    if (lockdb->info->db) {
 +        dav_dbm_close(lockdb->info->db);
 +    }
-+    
++
++    apr_global_mutex_unlock(lockdb->info->conf->lockdb_mutex);
++
 +    return APR_SUCCESS;
 +}
 +
  /*
  ** dav_fs_really_open_lockdb:
  **
-@@ -300,15 +312,27 @@
+@@ -300,15 +314,27 @@ static int dav_fs_compare_locktoken(
  static dav_error * dav_fs_really_open_lockdb(dav_lockdb *lockdb)
  {
      dav_error *err;
@@ -152,7 +149,7 @@ http://svn.apache.org/viewvc?view=revision&revision=1914438
          return dav_push_error(lockdb->info->pool,
                                HTTP_INTERNAL_SERVER_ERROR,
                                DAV_ERR_LOCK_OPENDB,
-@@ -316,6 +340,10 @@
+@@ -316,6 +342,10 @@ static dav_error * dav_fs_really_open_lockdb(dav_lockdb *lockdb)
                                err);
      }
  
@@ -163,7 +160,7 @@ http://svn.apache.org/viewvc?view=revision&revision=1914438
      /* all right. it is opened now. */
      lockdb->info->opened = 1;
  
-@@ -341,9 +369,9 @@
+@@ -341,9 +371,9 @@ static dav_error * dav_fs_open_lockdb(request_rec *r, int ro, int force,
      comb->pub.info = &comb->priv;
      comb->priv.r = r;
      comb->priv.pool = r->pool;
@@ -176,7 +173,7 @@ http://svn.apache.org/viewvc?view=revision&revision=1914438
          return dav_new_error(r->pool, HTTP_INTERNAL_SERVER_ERROR,
                               DAV_ERR_LOCK_NO_DB, 0,
                               "A lock database was not specified with the "
-@@ -369,8 +397,8 @@
+@@ -369,8 +399,8 @@ static dav_error * dav_fs_open_lockdb(request_rec *r, int ro, int force,
  */
  static void dav_fs_close_lockdb(dav_lockdb *lockdb)
  {
@@ -187,8 +184,10 @@ http://svn.apache.org/viewvc?view=revision&revision=1914438
  }
  
  /*
---- httpd-2.4.58/modules/dav/fs/mod_dav_fs.c.r1912477+
-+++ httpd-2.4.58/modules/dav/fs/mod_dav_fs.c
+diff --git a/modules/dav/fs/mod_dav_fs.c b/modules/dav/fs/mod_dav_fs.c
+index 2389f8f..4bf6c51 100644
+--- a/modules/dav/fs/mod_dav_fs.c
++++ b/modules/dav/fs/mod_dav_fs.c
 @@ -14,31 +14,35 @@
   * limitations under the License.
   */
@@ -236,7 +235,7 @@ http://svn.apache.org/viewvc?view=revision&revision=1914438
  }
  
  static void *dav_fs_create_server_config(apr_pool_t *p, server_rec *s)
-@@ -57,15 +61,50 @@
+@@ -57,15 +61,50 @@ static void *dav_fs_merge_server_config(apr_pool_t *p,
  
      newconf->lockdb_path =
          child->lockdb_path ? child->lockdb_path : parent->lockdb_path;
@@ -270,8 +269,9 @@ http://svn.apache.org/viewvc?view=revision&revision=1914438
                                         apr_pool_t *ptemp, server_rec *base_server)
  {
      server_rec *s;
+-
 +    apr_status_t rv;
- 
++
 +    /* Ignore first pass through the config. */
 +    if (ap_state_query(AP_SQ_MAIN_STATE) == AP_SQ_MS_CREATE_PRE_CONFIG)
 +        return OK;
@@ -287,7 +287,7 @@ http://svn.apache.org/viewvc?view=revision&revision=1914438
      for (s = base_server; s; s = s->next) {
          dav_fs_server_conf *conf;
  
-@@ -74,6 +113,13 @@
+@@ -74,6 +113,13 @@ static apr_status_t dav_fs_post_config(apr_pool_t *p, apr_pool_t *plog,
          if (!conf->lockdb_path) {
              conf->lockdb_path = ap_state_dir_relative(p, DEFAULT_DAV_LOCKDB);
          }
@@ -301,7 +301,7 @@ http://svn.apache.org/viewvc?view=revision&revision=1914438
      }
  
      return OK;
-@@ -98,19 +144,36 @@
+@@ -98,19 +144,36 @@ static const char *dav_fs_cmd_davlockdb(cmd_parms *cmd, void *config,
      return NULL;
  }
  
@@ -339,8 +339,10 @@ http://svn.apache.org/viewvc?view=revision&revision=1914438
      dav_hook_gather_propsets(dav_fs_gather_propsets, NULL, NULL,
                               APR_HOOK_MIDDLE);
      dav_hook_find_liveprop(dav_fs_find_liveprop, NULL, NULL, APR_HOOK_MIDDLE);
---- httpd-2.4.58/modules/dav/fs/repos.h.r1912477+
-+++ httpd-2.4.58/modules/dav/fs/repos.h
+diff --git a/modules/dav/fs/repos.h b/modules/dav/fs/repos.h
+index b164611..d3a55a5 100644
+--- a/modules/dav/fs/repos.h
++++ b/modules/dav/fs/repos.h
 @@ -25,6 +25,8 @@
  #ifndef _DAV_FS_REPOS_H_
  #define _DAV_FS_REPOS_H_
@@ -350,7 +352,7 @@ http://svn.apache.org/viewvc?view=revision&revision=1914438
  /* the subdirectory to hold all DAV-related information for a directory */
  #define DAV_FS_STATE_DIR                ".DAV"
  #define DAV_FS_STATE_FILE_FOR_DIR       ".state_for_dir"
-@@ -53,8 +55,8 @@
+@@ -53,8 +55,8 @@ dav_error * dav_fs_get_locknull_members(const dav_resource *resource,
  /* DBM functions used by the repository and locking providers */
  extern const dav_hooks_db dav_hooks_db_dbm;
  
@@ -361,7 +363,7 @@ http://svn.apache.org/viewvc?view=revision&revision=1914438
  void dav_dbm_get_statefiles(apr_pool_t *p, const char *fname,
                              const char **state1, const char **state2);
  dav_error * dav_dbm_delete(dav_db *db, apr_datum_t key);
-@@ -64,8 +66,15 @@
+@@ -64,8 +66,15 @@ void dav_dbm_freedatum(dav_db *db, apr_datum_t data);
  int dav_dbm_exists(dav_db *db, apr_datum_t key);
  void dav_dbm_close(dav_db *db);
  

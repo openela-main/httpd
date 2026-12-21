@@ -14,7 +14,7 @@
 Summary: Apache HTTP Server
 Name: httpd
 Version: 2.4.62
-Release: 13%{?dist}.10
+Release: 18%{?dist}.1
 URL: https://httpd.apache.org/
 Source0: https://www.apache.org/dist/httpd/httpd-%{version}.tar.bz2
 Source1: https://www.apache.org/dist/httpd/httpd-%{version}.tar.bz2.asc
@@ -89,7 +89,8 @@ Patch33: httpd-2.4.62-freebind.patch
 # https://bugzilla.redhat.com/show_bug.cgi?id=2065677
 Patch34: httpd-2.4.53-separate-systemd-fns.patch
 # https://issues.redhat.com/browse/RHEL-5071
-Patch35: httpd-2.4.57-r1912477+.patch
+# https://redhat.atlassian.net/browse/RHEL-319347
+Patch35: httpd-2.4.62-r1912477+.patch
 # https://issues.redhat.com/browse/RHEL-41069
 Patch36: httpd-2.4.62-r1926064.patch
 # https://issues.redhat.com/browse/RHEL-106043
@@ -163,21 +164,37 @@ Patch221: httpd-2.4.62-CVE-2026-42535.patch
 Patch222: httpd-2.4.62-CVE-2026-43951.patch
 Patch223: httpd-2.4.62-CVE-2026-44119.patch
 Patch224: httpd-2.4.62-CVE-2026-44186.patch
-# https://github.com/apache/httpd/commit/2cf9b3f393633f43746047e779fdf265a1ad8016
+# https://bugzilla.redhat.com/show_bug.cgi?id=2486394
 Patch225: httpd-2.4.62-CVE-2026-29167.patch
 # CVE-2026-73636, also addresses CVE-2026-48005 and CVE-2026-73637
+# https://redhat.atlassian.net/browse/RHEL-275334
+# https://redhat.atlassian.net/browse/RHEL-275548
+# https://redhat.atlassian.net/browse/RHEL-275225
 Patch226: httpd-2.4.62-CVE-2026-73636.patch
+# https://redhat.atlassian.net/browse/RHEL-275318
 Patch227: httpd-2.4.62-CVE-2026-56153.patch
+# https://redhat.atlassian.net/browse/RHEL-275305
 Patch228: httpd-2.4.62-CVE-2026-46729.patch
+# https://redhat.atlassian.net/browse/RHEL-275271
 Patch229: httpd-2.4.62-CVE-2026-63045.patch
+# https://redhat.atlassian.net/browse/RHEL-275257
 Patch230: httpd-2.4.62-CVE-2026-63292.patch
+# https://redhat.atlassian.net/browse/RHEL-275241
 Patch231: httpd-2.4.62-CVE-2026-63686.patch
+# https://redhat.atlassian.net/browse/RHEL-275210
 Patch232: httpd-2.4.62-CVE-2026-93546.patch
+# https://redhat.atlassian.net/browse/RHEL-275172
 Patch233: httpd-2.4.62-CVE-2026-63718.patch
-# https://bugzilla.redhat.com/show_bug.cgi?id=2544869
+# https://redhat.atlassian.net/browse/RHEL-280364
 Patch234: httpd-2.4.62-CVE-2026-56154.patch
-# https://redhat.atlassian.net/browse/RHEL-327530
+# https://redhat.atlassian.net/browse/RHEL-327526
 Patch235: httpd-2.4.62-CVE-2026-137827.patch
+# https://redhat.atlassian.net/browse/RHEL-327506
+Patch236: httpd-2.4.62-CVE-2026-106165.patch
+# https://redhat.atlassian.net/browse/RHEL-327466
+Patch237: httpd-2.4.62-CVE-2026-130807.patch
+# https://redhat.atlassian.net/browse/RHEL-327483
+Patch238: httpd-2.4.62-CVE-2026-121991.patch
 
 License: ASL 2.0
 BuildRequires: gcc, autoconf, pkgconfig, findutils, xmlto
@@ -379,6 +396,9 @@ written in the Lua programming language.
 %patch233 -p1 -b .CVE-2026-63718
 %patch234 -p1 -b .CVE-2026-56154
 %patch235 -p1 -b .CVE-2026-137827
+%patch236 -p1 -b .CVE-2026-106165
+%patch237 -p1 -b .CVE-2026-130807
+%patch238 -p1 -b .CVE-2026-121991
 
 # Patch in the vendor string
 sed -i '/^#define PLATFORM/s/Unix/%{vstring}/' os/unix/os.h
@@ -944,78 +964,81 @@ exit $rv
 %{_rpmconfigdir}/macros.d/macros.httpd
 
 %changelog
-* Wed Dec 09 2026 Luboš Uhliarik <luhliari@redhat.com> - 2.4.62-13.10
-- Resolves: RHEL-327530 - httpd: mod_http2: race condition in host name
-  lookups can lead to heap corruption and possible RCE (CVE-2026-137827)
+* Fri Dec 18 2026 Luboš Uhliarik <luhliari@redhat.com> - 2.4.62-18.1
+- Resolves: RHEL-327466 - httpd: mod_ssl UAF in connection shutdown with
+  HTTP/2 (CVE-2026-130807)
+- Resolves: RHEL-327483 - httpd: mod_ssl: use after free affecting
+  ssl_callback_SSLVerify with per-directory SSLVerifyClient (CVE-2026-121991)
+- Resolves: RHEL-327506 - httpd: mod_ssl HTTP/2 per-location authentication
+  bypass (CVE-2026-106165)
+- Resolves: RHEL-319347 - mod_dav_fs: Close the lock database before releasing
+  its mutex
 
-* Wed Oct 14 2026 Luboš Uhliarik <luhliari@redhat.com> - 2.4.62-13.9
-- Related: RHEL-275261 - httpd: Arbitrary code execution via oversized Host
-  header in mod_vhost_alias (CVE-2026-63292)
-- Resolves: RHEL-280369 - httpd: Denial of Service via mod_rewrite
+* Thu Dec 17 2026 Luboš Uhliarik <luhliari@redhat.com> - 2.4.62-18
+- Resolves: RHEL-327526 - httpd: mod_http2: race condition in host name lookups
+  can lead to heap corruption and possible RCE (CVE-2026-137827)
+- Resolves: RHEL-280364 - httpd: Denial of Service via mod_rewrite
   lookahead (CVE-2026-56154)
+- Resolves: RHEL-275548 - httpd: Denial of service via forged Authorization
+  headers in mod_auth_digest (CVE-2026-48005)
+- Resolves: RHEL-275334 - httpd: Authentication bypass via credential replay
+  in mod_auth_digest (CVE-2026-73636)
+- Resolves: RHEL-275225 - httpd: Authentication state corruption via concurrent
+  Digest authentication requests (CVE-2026-73637)
+- Resolves: RHEL-275318 - httpd: Denial of Service via heap-based buffer
+  overflow in mod_charset_lite (CVE-2026-56153)
+- Resolves: RHEL-275305 - httpd: mod_heartmonitor: Denial of Service via NULL
+  pointer dereference (CVE-2026-46729)
+- Resolves: RHEL-275271 - httpd: unauthorized connection to arbitrary hosts via
+  crafted FTP PASV response (CVE-2026-63045)
+- Resolves: RHEL-275257 - httpd: Arbitrary code execution via oversized Host
+  header in mod_vhost_alias (CVE-2026-63292)
+- Resolves: RHEL-275241 - httpd: Denial of Service via charset conversion
+  failure in mod_xml2enc (CVE-2026-63686)
+- Resolves: RHEL-275210 - httpd: Denial of Service via integer overflow
+  in mod_dav_fs (CVE-2026-93546)
+- Resolves: RHEL-275172 - httpd: HTTP response smuggling via crafted
+  Transfer-Encoding response in mod_proxy_uwsgi (CVE-2026-63718)
 
-* Fri Oct 02 2026 Joe Orton <jorton@redhat.com> - 2.4.62-13.7
-- Resolves: RHEL-275551 CVE-2026-48005 httpd: Denial of service via forged
-  Authorization headers in mod_auth_digest
-- Resolves: RHEL-275338 CVE-2026-73636 httpd: Authentication bypass via
-  credential replay in mod_auth_digest
-- Resolves: RHEL-275229 CVE-2026-73637 httpd: Authentication state corruption
-  via concurrent Digest authentication requests
-- Resolves: RHEL-275323 CVE-2026-56153 httpd: Denial of Service via heap-based
-  buffer overflow in mod_charset_lite
-- Resolves: RHEL-275307 CVE-2026-46729 httpd: mod_heartmonitor: Denial of
-  Service via NULL pointer dereference
-- Resolves: RHEL-275276 CVE-2026-63045 httpd: unauthorized connection to
-  arbitrary hosts via crafted FTP PASV response
-- Resolves: RHEL-275261 CVE-2026-63292 httpd: Arbitrary code execution via
-  oversized Host header in mod_vhost_alias
-- Resolves: RHEL-275245 CVE-2026-63686 httpd: Denial of Service via charset
-  conversion failure in mod_xml2enc
-- Resolves: RHEL-275214 CVE-2026-93546 httpd: Denial of Service via integer
-  overflow in mod_dav_fs
-- Resolves: RHEL-275176 CVE-2026-63718 httpd: HTTP response smuggling via
-  crafted Transfer-Encoding response in mod_proxy_uwsgi
+* Mon Sep 21 2026 Luboš Uhliarik <luhliari@redhat.com> - 2.4.62-17
+- Resolves: RHEL-182298 - mod_ssl should use systemd-tmpfiles to create
+  /var/cache/httpd/ssl
 
-* Thu Aug 13 2026 RHEL Packaging Agent <redhat-ymir-agent@redhat.com> - 2.4.62-13.6
-- Resolves: RHEL-190807 - httpd: use-after-free in mod_ldap
-  uldap_connection_find via per-directory client cert list
-  (CVE-2026-29167)
+* Tue Aug 25 2026 Luboš Uhliarik <luhliari@redhat.com> - 2.4.62-16
+- Resolves: RHEL-190805 - httpd: Apache HTTP Server: Arbitrary code execution
+  or denial of service via use-after-free in mod_ldap per-directory
+  configuration (CVE-2026-29167)
 
-* Thu Jul 09 2026 Luboš Uhliarik <luhliari@redhat.com> - 2.4.62-13.5
-- Resolves: RHEL-192752 - mod_proxy_html regression in CVE-2026-34355 fix
-
-* Tue Jun 30 2026 Luboš Uhliarik <luhliari@redhat.com> - 2.4.62-13.4
-- Resolves: RHEL-186217 - httpd: Apache HTTP Server: Heap-based Buffer Overflow
+* Tue Aug 18 2026 Luboš Uhliarik <luhliari@redhat.com> - 2.4.62-15
+- Resolves: RHEL-192753 - mod_proxy_html regression in CVE-2026-34355 fix
+- Resolves: RHEL-186226 - httpd: Apache HTTP Server: Heap-based Buffer Overflow
   via malicious backend servers (CVE-2026-34356)
-- Resolves: RHEL-182578 - httpd: incomplete fix
+- Resolves: RHEL-182580 - httpd: incomplete fix
   for CVE-2023-38709 (CVE-2024-42516)
-- Also addresses CVE-2026-24072, CVE-2026-33006, CVE-2026-42535, CVE-2026-43951,
-  CVE-2026-44119, CVE-2026-44186
-
-* Fri Jun 26 2026 RHEL Packaging Agent <redhat-ymir-agent@redhat.com> - 2.4.62-13.3
-- Resolves: RHEL-186186 - httpd: mod_proxy_html buffer handling
+- Resolves: RHEL-186187 - httpd: mod_proxy_html buffer handling
   vulnerability (CVE-2026-34355)
-- Resolves: RHEL-175636 - httpd: mod_dav_lock uses wrong lock discovery
+- Resolves: RHEL-175632 - httpd: mod_dav_lock uses wrong lock discovery
   (CVE-2026-29169)
-- Resolves: RHEL-186196 - mod_xml2enc: fix bblen accounting in fix_skipto
+- Resolves: RHEL-186189 - mod_xml2enc: fix bblen accounting in fix_skipto
   (CVE-2026-42536)
-- Resolves: RHEL-186164 - httpd: fix OCSP write buffer advancement
+- Resolves: RHEL-186156 - httpd: fix OCSP write buffer advancement
   bug in mod_ssl (CVE-2026-44185)
+- Resolves: RHEL-191249 - httpd: Apache HTTP Server: Out-of-bounds Read in
+  mod_headers and mod_mime (CVE-2026-43951)
+- Resolves: RHEL-193128 - httpd: Apache HTTP Server: Denial of Service in
+  mod_proxy_ftp via attacker-controlled FTP server (CVE-2026-44186)
+- Also addresses CVE-2026-24072, CVE-2026-33006, CVE-2026-42535, CVE-2026-44119
 
-* Wed Jun 24 2026 RHEL Packaging Agent <redhat-ymir-agent@redhat.com> - 2.4.62-13.2
-- Resolves: RHEL-184312 - httpd: ap_regname restrict to reasonable captures
-  (CVE-2026-44631)
-
-* Mon May 11 2026 Luboš Uhliarik <luhliari@redhat.com> - 2.4.62-13.1
-- Resolves: RHEL-173555 - httpd: Apache HTTP Server mod_proxy_ajp: Arbitrary
+* Fri May 29 2026 Luboš Uhliarik <luhliari@redhat.com> - 2.4.62-14
+- Resolves: RHEL-173563 - httpd: Apache HTTP Server mod_proxy_ajp: Arbitrary
   code execution via heap-based buffer overflow (CVE-2026-28780)
-- Resolves: RHEL-175080 - httpd: NULL pointer dereference can cause a child
+- Resolves: RHEL-175078 - httpd: NULL pointer dereference can cause a child
   process crash (CVE-2026-33007)
-- Resolves: RHEL-175100 - httpd: off-by-one out-of-bounds reads in AJP getter
+- Resolves: RHEL-175099 - httpd: off-by-one out-of-bounds reads in AJP getter
   functions (CVE-2026-33857)
-- Resolves: RHEL-175028 - httpd: heap-based buffer over-read due to missing
+- Resolves: RHEL-175035 - httpd: heap-based buffer over-read due to missing
   null-termination check (CVE-2026-34032)
-- Resolves: RHEL-175062 - httpd: heap-based buffer over-read and memory
+- Resolves: RHEL-175063 - httpd: heap-based buffer over-read and memory
   disclosure in ajp_parse_data() (CVE-2026-34059)
 
 * Thu Feb 12 2026 Luboš Uhliarik <luhliari@redhat.com> - 2.4.62-13
